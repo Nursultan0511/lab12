@@ -1,4 +1,4 @@
-]633;E;echo '# Лаборатори №12: Загварт суурилсан тест ба мини model checker';8397e133-b722-498d-9b2c-b803c4a333d1]633;C# Лаборатори №12: Загварт суурилсан тест ба мини model checker
+# Лаборатори №12: Загварт суурилсан тест ба мини model checker
 
 - Овог нэр: Д.Нурсолтан
 - Оюутны код: В232270039
@@ -7,7 +7,7 @@
 openjdk version "21.0.13.1" 2026-11-17
 OpenJDK Runtime Environment (build 21.0.13.1+2-1-deb13u1-Debian)
 OpenJDK 64-Bit Server VM (build 21.0.13.1+2-1-deb13u1-Debian, mixed mode, sharing)
-[1mApache Maven 3.9.9[m
+Apache Maven 3.9.9
 Maven home: /usr/share/maven
 Java version: 21.0.13.1, vendor: Debian, runtime: /usr/lib/jvm/java-21-openjdk-amd64
 Default locale: en_US, platform encoding: UTF-8
@@ -59,14 +59,25 @@ stateDiagram-v2
 | 13 | SOLD_OUT | refill(n) | n > 0 | IDLE | soldOut_refill_goesToIdle |
 | - | дурын | refill(n) | n <= 0 | өөрчлөлтгүй (false) | refill_nonPositive_returnsFalseNoChange |
 
-results/mvn-test-B.txt: [[1;34mINFO[m] [1;32mTests run: 16, Failures: 0, Errors: 0, Skipped: 0[m
-]633;E;echo;8397e133-b722-498d-9b2c-b803c4a333d1]633;C
+results/mvn-test-B.txt: [INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0
+
 
 ## C. Bounded model checker
 
 `ExplorerTest.java` нь 4 event (`insertCoin`, `ejectCoin`, `turnCrank`, `refill(2)`), эхний бохь 0/1/3, гүн 0–5 хүртэл бүх дарааллыг шалгаж, I1–I3 инвариантыг дарааллын төгсгөлд шалгана. Гүнийг 0, 1, 2, … гэж өсгөж хайсан тул олдсон эхний зөрчил нь хамгийн богино.
 
 Гаралт (`results/checker-bug.txt`):
+
+```
+Шалгасан нийт дараалал: 4095 (хоосон дараалал оруулсан; хоосонгүй: 4092)
+Зөрчилтэй дараалал: 196
+Хамгийн богино сөрөг жишээ: эхний бохь=1, дараалал=[insertCoin, turnCrank], зөрчигдсөн=[I3], гүн=2
+```
+
+**Хамгийн богино сөрөг жишээ:** эхний бохь = 1, дараалал = `insertCoin`, `turnCrank` (гүн 2). Зөрчигдсөн инвариант: I3 (`hasCoin == true <=> state == READY`). Сүүлчийн бохийг гаргасны дараа машин SOLD_OUT болсон боловч `hasCoin` нь `true` хэвээр үлдсэн.
+
+**Хэсэг B яагаад алдсан бэ:** `ready_turnCrank_lastGumball_goesToSoldOut` тест яг энэ дарааллыг гүйцэтгэсэн. Гэвч тест зөвхөн очих төлөв, буцаах утга, gumballs, dispensed-ийг шалгасан, `hasCoin`-ийг шалгаагүй тул алдаа харагдаагүй. Checker нь I3 инвариантыг дарааллын төгсгөлд үргэлж шалгадаг тул алдааг олсон.
+
 ## D. Алдааг засах ба дахин баталгаажуулах
 
 Алдаа: `turnCrank()`-д сүүлчийн бохийг гаргаж SOLD_OUT болох салаанд `hasCoin = false` мартагдсан тул I3 зөрчигдсөн.
@@ -74,9 +85,23 @@ results/mvn-test-B.txt: [[1;34mINFO[m] [1;32mTests run: 16, Failures: 0, Erro
 Засварын diff (`git diff Starter HEAD -- src/main`):
 
 ~~~diff
+diff --git a/src/main/java/mn/edu/must/sqat/GumballMachine.java b/src/main/java/mn/edu/must/sqat/GumballMachine.java
+index f43ac6d..4372a2e 100644
+--- a/src/main/java/mn/edu/must/sqat/GumballMachine.java
++++ b/src/main/java/mn/edu/must/sqat/GumballMachine.java
+@@ -60,8 +60,8 @@ public class GumballMachine {
+         if (state != State.READY) return false;
+         gumballs--;
+         dispensed++;
++        hasCoin = false;
+         if (gumballs > 0) {
+-            hasCoin = false;
+             state = State.IDLE;
+         } else {
+             state = State.SOLD_OUT;
 ~~~
 
-- Регресс тест улаан: `results/mvn-test-regression-red.txt` — [[1;31mERROR[m] [1;31mTests run: 17, Failures: 1, Errors: 0, Skipped: 0[m
+- Регресс тест улаан: `results/mvn-test-regression-red.txt` — [ERROR] Tests run: 17, Failures: 1, Errors: 0, Skipped: 0
 - Checker засвартай: `results/checker-clean.txt` — Шалгасан нийт дараалал: 4095 (хоосон дараалал оруулсан; хоосонгүй: 4092), Зөрчилтэй дараалал: 0
-- Бүх тест ногоон: `results/mvn-test-final.txt` — [[1;34mINFO[m] [1;32mTests run: 18, Failures: 0, Errors: 0, Skipped: 0[m
+- Бүх тест ногоон: `results/mvn-test-final.txt` — [INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0
 
