@@ -60,3 +60,23 @@ stateDiagram-v2
 | - | дурын | refill(n) | n <= 0 | өөрчлөлтгүй (false) | refill_nonPositive_returnsFalseNoChange |
 
 results/mvn-test-B.txt: [[1;34mINFO[m] [1;32mTests run: 16, Failures: 0, Errors: 0, Skipped: 0[m
+]633;E;echo;8397e133-b722-498d-9b2c-b803c4a333d1]633;C
+
+## C. Bounded model checker
+
+`ExplorerTest.java` нь 4 event (`insertCoin`, `ejectCoin`, `turnCrank`, `refill(2)`), эхний бохь 0/1/3, гүн 0–5 хүртэл бүх дарааллыг шалгаж, I1–I3 инвариантыг дарааллын төгсгөлд шалгана. Гүнийг 0, 1, 2, … гэж өсгөж хайсан тул олдсон эхний зөрчил нь хамгийн богино.
+
+Гаралт (`results/checker-bug.txt`):
+## D. Алдааг засах ба дахин баталгаажуулах
+
+Алдаа: `turnCrank()`-д сүүлчийн бохийг гаргаж SOLD_OUT болох салаанд `hasCoin = false` мартагдсан тул I3 зөрчигдсөн.
+
+Засварын diff (`git diff Starter HEAD -- src/main`):
+
+~~~diff
+~~~
+
+- Регресс тест улаан: `results/mvn-test-regression-red.txt` — [[1;31mERROR[m] [1;31mTests run: 17, Failures: 1, Errors: 0, Skipped: 0[m
+- Checker засвартай: `results/checker-clean.txt` — Шалгасан нийт дараалал: 4095 (хоосон дараалал оруулсан; хоосонгүй: 4092), Зөрчилтэй дараалал: 0
+- Бүх тест ногоон: `results/mvn-test-final.txt` — [[1;34mINFO[m] [1;32mTests run: 18, Failures: 0, Errors: 0, Skipped: 0[m
+
